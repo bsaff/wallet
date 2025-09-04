@@ -17,22 +17,28 @@ export function issueNonce() {
     VALUES (?, ?, ?)
   `);
 
-  stmt.run(nonceHash, issuedAt, expiresAt);
+  const res = stmt.run(nonceHash, issuedAt, expiresAt);
+  console.log(res);
 
   return nonce;
 }
 
-export function useNonce(nonce: string) {
+export function consumeNonce(nonce: string) {
   const stmt = db.prepare(`
     DELETE FROM auth_nonces
     WHERE nonce = ? AND expires_at > ?
-    RETURNING *
   `);
+
+  const rows = db.prepare(`SELECT * FROM auth_nonces`).all();
+  console.log(rows); // [ { ... }, { ... }, ... ]
 
   const nonceHash = crypto.createHash("sha256").update(nonce).digest("hex");
 
-  const row = stmt.get(nonceHash, now()) as Nonce | undefined;
-  if (!row) return { ok: false, reason: "expired-or-used" };
+  console.log(nonce, nonceHash);
 
-  return { ok: true, nonce: row.nonce };
+  const row = stmt.run(nonceHash, now());
+  console.log(row);
+  if (!row.changes) return { ok: false, reason: "expired-or-used" };
+
+  return { ok: true };
 }

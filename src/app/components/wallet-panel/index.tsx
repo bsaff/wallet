@@ -5,7 +5,7 @@ import { SiweMessage } from "siwe";
 const SEPOLIA_HEX_ID = "0xaa36a7";
 const SEPOLIA_CHAIN_ID = 11155111;
 
-function createSiweMessage(address: string, statement: string) {
+function createSiweMessage(address: string, statement: string, nonce: string) {
   const scheme = window.location.protocol.slice(0, -1);
   const domain = window.location.host;
   const origin = window.location.origin;
@@ -18,6 +18,7 @@ function createSiweMessage(address: string, statement: string) {
     uri: origin,
     version: "1",
     chainId: SEPOLIA_CHAIN_ID,
+    nonce,
   });
 
   return message.prepareMessage();
@@ -74,7 +75,10 @@ const WalletPanel = () => {
     // Create message
     const statement = "Testing Ethereum-based Authentication!";
     const _address = EtherS.getAddress(address); // <-- EIP-55 checksum
-    const message = createSiweMessage(_address, statement);
+    const nonce = await fetch("/api/auth/nonce", { method: "POST" })
+      .then((res) => res.json())
+      .then((res) => res.nonce);
+    const message = createSiweMessage(_address, statement, nonce);
     const signature = await signer.signMessage(message);
 
     // Verify it

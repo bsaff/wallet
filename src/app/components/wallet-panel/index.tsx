@@ -1,7 +1,27 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SiweMessage } from "siwe";
 
-const SEPOLIA_ID = "0xaa36a7";
+const SEPOLIA_HEX_ID = "0xaa36a7";
+const SEPOLIA_CHAIN_ID = 11155111;
+
+function createSiweMessage(address: string, statement: string) {
+  const scheme = window.location.protocol.slice(0, -1);
+  const domain = window.location.host;
+  const origin = window.location.origin;
+
+  const message = new SiweMessage({
+    scheme,
+    domain,
+    address,
+    statement,
+    uri: origin,
+    version: "1",
+    chainId: SEPOLIA_CHAIN_ID,
+  });
+
+  return message.prepareMessage();
+}
 
 const WalletPanel = () => {
   const [EtherS, setEtherS] = useState<typeof import("ethers") | null>(null);
@@ -46,18 +66,26 @@ const WalletPanel = () => {
     setBalance(formatEther(bal));
   };
 
-  const sendMessage = async () => {
-    const message = "Learn Wallet says 'Hello World!'";
+  const signInWithEthereum = async () => {
     if (!EtherS || !window.ethereum) return;
     const { BrowserProvider } = EtherS;
     const signer = await new BrowserProvider(window.ethereum).getSigner();
+
+    // Create message
+    const statement = "Testing Ethereum-based Authentication!";
+    const _address = EtherS.getAddress(address); // <-- EIP-55 checksum
+    const message = createSiweMessage(_address, statement);
     const signature = await signer.signMessage(message);
-    fetch("/api/verify", {
+
+    // Verify it
+    const res = await fetch("/api/auth/verify", {
       method: "POST",
-      body: JSON.stringify({ address, message, signature }),
-    })
-      .then((res) => res.json())
-      .then(console.log);
+      body: JSON.stringify({ message, signature }),
+      credentials: "include", // For cookie receipt
+    }).then((res) => res.json());
+    console.log(res);
+
+    return res;
   };
 
   return (
@@ -79,9 +107,9 @@ const WalletPanel = () => {
             <button
               type="button"
               className="bg-green-700 p-2 px-2.5 rounded-md font-medium cursor-pointer hover:bg-green-600 transition"
-              onClick={sendMessage}
+              onClick={signInWithEthereum}
             >
-              Send a test message
+              Sign in with Ethereum
             </button>
           </>
         ) : (
@@ -99,12 +127,12 @@ const WalletPanel = () => {
             {error}
           </p>
         )}
-        {chainId && chainId !== SEPOLIA_ID && (
+        {chainId && chainId !== SEPOLIA_HEX_ID && (
           <p className="bg-red-100 text-red-900 mx-auto rounded-md p-2">
             Please connect to a test net
           </p>
         )}
-        {chainId && chainId === SEPOLIA_ID && (
+        {chainId && chainId === SEPOLIA_HEX_ID && (
           <p className="bg-green-100 text-green-900 mx-auto rounded-md p-2">
             Connected to Sepolia test net
           </p>

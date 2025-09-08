@@ -1,130 +1,62 @@
 "use client";
+import { Card } from "@/components/ui/card";
+import { BrowserProvider, formatEther } from "ethers";
+import Image from "next/image";
 import { useEffect, useState } from "react";
-import { SiweMessage } from "siwe";
 
 const SEPOLIA_HEX_ID = "0xaa36a7";
-const SEPOLIA_CHAIN_ID = 11155111;
-
-function createSiweMessage(address: string, statement: string, nonce: string) {
-  const scheme = window.location.protocol.slice(0, -1);
-  const domain = window.location.host;
-  const origin = window.location.origin;
-
-  const message = new SiweMessage({
-    scheme,
-    domain,
-    address,
-    statement,
-    uri: origin,
-    version: "1",
-    chainId: SEPOLIA_CHAIN_ID,
-    nonce,
-  });
-
-  return message.prepareMessage();
-}
 
 const WalletPanel = () => {
-  const [EtherS, setEtherS] = useState<typeof import("ethers") | null>(null);
-  const [log, setLog] = useState("");
   const [balance, setBalance] = useState("");
   const [address, setAddress] = useState("");
-  const [chainId, setChainId] = useState<string>("");
+  const [chainId, setChainId] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Dynamic imports
-    import("ethers").then(setEtherS);
+    const connectWallet = async () => {
+      try {
+        if (!window.ethereum) {
+          throw new Error("No wallet found");
+        }
+
+        // Get account and chain info
+        const [accounts, currentChainId] = await Promise.all([
+          window.ethereum.request({ method: "eth_requestAccounts" }),
+          window.ethereum.request({ method: "eth_chainId" }),
+        ]);
+
+        const userAddress = (accounts as string[])[0];
+        setAddress(userAddress);
+        setChainId(currentChainId as string);
+        setError("");
+
+        // Get balance
+        const provider = new BrowserProvider(window.ethereum);
+        const balance = await provider.getBalance(userAddress);
+        setBalance(formatEther(balance));
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        setError(message);
+      }
+    };
+    connectWallet();
   }, []);
 
-  const connectWallet = () => {
-    // Request connection
-    window.ethereum
-      ?.request<string[]>({ method: "eth_requestAccounts" })
-      .then((accounts) => {
-        // Set local state
-        setAddress(accounts?.[0] as string);
-        setError("");
-        // Check wallet network
-        window.ethereum
-          ?.request<string>({ method: "eth_chainId" })
-          .then((chainId) => {
-            setChainId(chainId as string);
-          });
-      })
-      .catch((error) => {
-        console.error(error);
-        setError(error.message);
-      });
-  };
-
-  const getBalance = async () => {
-    if (!EtherS || !window.ethereum) return;
-    const { BrowserProvider, formatEther } = EtherS;
-    const web3 = new BrowserProvider(window?.ethereum);
-    const bal = await web3.getBalance(address);
-    console.log(bal);
-    setBalance(formatEther(bal));
-  };
-
-  const signInWithEthereum = async () => {
-    if (!EtherS || !window.ethereum) return;
-    const { BrowserProvider } = EtherS;
-    const signer = await new BrowserProvider(window.ethereum).getSigner();
-
-    // Create message
-    const statement = "Testing Ethereum-based Authentication!";
-    const _address = EtherS.getAddress(address); // <-- EIP-55 checksum
-    const nonce = await fetch("/api/auth/nonce", { method: "POST" })
-      .then((res) => res.json())
-      .then((res) => res.nonce);
-    const message = createSiweMessage(_address, statement, nonce);
-    const signature = await signer.signMessage(message);
-
-    // Verify it
-    const res = await fetch("/api/auth/verify", {
-      method: "POST",
-      body: JSON.stringify({ message, signature }),
-      credentials: "include", // For cookie receipt
-    }).then((res) => res.json());
-    console.log(res);
-
-    return res;
-  };
-
   return (
-    <section>
-      <pre className="whitespace-pre-wrap">{log}</pre>
+    <Card className="flex flex-col items-center p-4 bg-amber-50">
+      <div className="flex flex-col items-center gap-2">
+        <Image
+          src={"/logo-alt.webp"}
+          width={120}
+          height={120}
+          alt="logo"
+          priority
+        />
+        <h1>Pothos Wallet</h1>
+      </div>
       <div className="flex flex-col gap-2">
         <div>Address: {address || "—"}</div>
         <div>Balance: {balance || "—"} ETH</div>
-
-        {address ? (
-          <>
-            <button
-              type="button"
-              className="bg-green-700 p-2 px-2.5 rounded-md font-medium cursor-pointer hover:bg-green-600 transition"
-              onClick={getBalance}
-            >
-              Get Balance
-            </button>
-            <button
-              type="button"
-              className="bg-green-700 p-2 px-2.5 rounded-md font-medium cursor-pointer hover:bg-green-600 transition"
-              onClick={signInWithEthereum}
-            >
-              Sign in with Ethereum
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={connectWallet}
-            className="bg-green-700 p-2 px-2.5 rounded-md font-medium cursor-pointer hover:bg-green-600 transition"
-          >
-            Connect wallet
-          </button>
-        )}
 
         {error && (
           <p className="bg-red-100 text-red-900 mx-auto rounded-md p-2">
@@ -142,7 +74,7 @@ const WalletPanel = () => {
           </p>
         )}
       </div>
-    </section>
+    </Card>
   );
 };
 

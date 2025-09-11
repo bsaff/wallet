@@ -1,7 +1,6 @@
 import { isAuthenticated } from "@/lib/auth/session";
 import WalletPanel from "../components/wallet-panel";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import Footer from "@/components/footer";
 
 export default async function Home() {

@@ -4,8 +4,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Skeleton } from "../ui/skeleton";
 import { getWalletData } from "./utils";
-
-const SEPOLIA_HEX_ID = "0xaa36a7";
+import { CHAINS, type ChainIdHex } from "@/app/constants/chains";
 
 function WalletLoading() {
   return (
@@ -37,6 +36,7 @@ const WalletPanel = () => {
   }>({});
 
   const { address, balance, chainId } = state;
+  const chain = chainId ? CHAINS[chainId as ChainIdHex] : undefined;
 
   useEffect(() => {
     getWalletData().then(setState);
@@ -59,15 +59,9 @@ const WalletPanel = () => {
       <div className="flex flex-col gap-2">
         <div>Address: {address}</div>
         <div>Balance: {balance} ETH</div>
-
-        {chainId !== SEPOLIA_HEX_ID && (
-          <p className="bg-red-100 text-red-900 mx-auto rounded-md p-2">
-            Please connect to a test net
-          </p>
-        )}
-        {chainId === SEPOLIA_HEX_ID && (
-          <p className="bg-green-100 text-green-900 mx-auto rounded-md p-2">
-            Connected to Sepolia test net
+        {chain && (
+          <p className="bg-green-100 border border-green-200 text-green-950 mx-auto rounded-md p-2">
+            Connected to {chain.label}
           </p>
         )}
       </div>

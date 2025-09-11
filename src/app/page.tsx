@@ -1,6 +1,8 @@
 import { isAuthenticated } from "@/lib/auth/session";
 import WalletPanel from "../components/wallet-panel";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import Footer from "@/components/footer";
 
 export default async function Home() {
   const { userId } = await isAuthenticated();
@@ -11,7 +13,7 @@ export default async function Home() {
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <WalletPanel />
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center"></footer>
+      <Footer />
     </div>
   );
 }

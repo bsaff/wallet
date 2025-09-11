@@ -29,6 +29,7 @@ function WalletLoading() {
 }
 
 const WalletPanel = () => {
+  const [error, setError] = useState("");
   const [state, setState] = useState<{
     address?: string;
     balance?: string;
@@ -39,10 +40,15 @@ const WalletPanel = () => {
   const chain = chainId ? CHAINS[chainId as ChainIdHex] : undefined;
 
   useEffect(() => {
-    getWalletData().then(setState);
+    getWalletData()
+      .then(setState)
+      .catch((e) => {
+        console.log(e);
+        setError("Failed to connect wallet");
+      });
   }, []);
 
-  if (!address) return <WalletLoading />;
+  if (!address && !error) return <WalletLoading />;
 
   return (
     <Card className="flex flex-col items-center p-4 bg-amber-50">
@@ -62,6 +68,11 @@ const WalletPanel = () => {
         {chain && (
           <p className="bg-green-100 border border-green-200 text-green-950 mx-auto rounded-md p-2">
             Connected to {chain.label}
+          </p>
+        )}
+        {error && (
+          <p className="bg-red-100 border border-red-200 text-red-950 mx-auto rounded-md p-2">
+            {error}
           </p>
         )}
       </div>

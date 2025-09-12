@@ -25,3 +25,14 @@ export async function getWalletData() {
     chainId,
   };
 }
+
+export function truncateAddress(
+  address: string,
+  front: number = 6,
+  back: number = 4,
+): string {
+  if (address.length < front + back + 2) {
+    return address;
+  }
+  return `${address.slice(0, front)}...${address.slice(-back)}`;
+}

@@ -22,17 +22,17 @@ export default function Login() {
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Card className="flex flex-col items-center p-4 w-3xs bg-amber-50 gap-2">
+        <Card className="flex flex-col items-center p-4 w-3xs gap-2">
           <div className="flex flex-col gap-2 items-center">
             <Image
               src="/logo-alt.webp"
-              width={120}
-              height={120}
+              width={100}
+              height={100}
               alt="Pothos Wallet logo"
               priority
             />
             <div>
-              <h1 className="text-center">Pothos</h1>
+              <h1 className="text-center font">Pothos</h1>
               <p className="text-center text-gray-700 m-0">
                 A simple wallet for your Ethereum
               </p>

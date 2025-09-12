@@ -1,28 +1,31 @@
 "use client";
 import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Skeleton } from "../ui/skeleton";
-import { getWalletData } from "./utils";
+import { Button } from "@/components/ui/button";
+import { Copy } from "lucide-react";
+import { getWalletData, truncateAddress } from "./utils";
 import { CHAINS, type ChainIdHex } from "@/app/constants/chains";
 
 function WalletLoading() {
   return (
-    <Card className="flex flex-col items-center p-4 bg-amber-50">
-      <div className="flex flex-col items-center gap-2">
+    <Card className="flex flex-col items-center p-4">
+      <div className="flex flex-col items-center gap-4">
         <Image
           src={"/logo-alt.webp"}
-          width={120}
-          height={120}
+          width={100}
+          height={100}
           alt="logo"
           priority
         />
         <h1>Pothos Wallet</h1>
       </div>
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-6 w-100 bg-gray-100" />
-        <Skeleton className="h-6 w-100 bg-gray-100" />
-        <Skeleton className="h-6 w-100 bg-gray-100" />
+        <Skeleton className="h-6 w-70 bg-gray-100" />
+        <Skeleton className="h-6 w-70 bg-gray-100" />
+        <Skeleton className="h-6 w-70 bg-gray-100" />
       </div>
     </Card>
   );
@@ -51,22 +54,51 @@ const WalletPanel = () => {
   if (!address && !error) return <WalletLoading />;
 
   return (
-    <Card className="flex flex-col items-center p-4 bg-amber-50">
-      <div className="flex flex-col items-center gap-2">
+    <Card className="flex flex-col items-center p-4 ">
+      <div className="flex flex-col items-center gap-4">
         <Image
           src={"/logo-alt.webp"}
-          width={120}
-          height={120}
+          width={100}
+          height={100}
           alt="logo"
           priority
         />
-        <h1>Pothos Wallet</h1>
+        <h1 className="font-bold">Pothos Wallet</h1>
       </div>
-      <div className="flex flex-col gap-2">
-        <div>Address: {address}</div>
-        <div>Balance: {balance} ETH</div>
+      <div className="flex flex-col gap-4 w-full">
+        <div className="flex justify-between w-full gap-8 items-center">
+          <span>Address</span>
+          <span className="inline-flex items-center gap-2">
+            <span>{address ? truncateAddress(address) : ""}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Copy address"
+              title="Copy address"
+              disabled={!address}
+              onClick={() => {
+                if (address) {
+                  navigator.clipboard
+                    .writeText(address)
+                    .then(() => {
+                      console.log("t");
+                      toast("✅ Address copied", {});
+                    })
+                    .catch(() => {});
+                }
+              }}
+            >
+              <Copy className="size-4" />
+            </Button>
+          </span>
+        </div>
+        <div className="flex justify-between w-full">
+          <span>Balance</span>
+          <span>{balance} ETH</span>
+        </div>
         {chain && (
-          <p className="bg-green-100 border border-green-200 text-green-950 mx-auto rounded-md p-2">
+          <p className="bg-lime-100 border border-lime-200 mx-auto rounded-md p-2">
             Connected to {chain.label}
           </p>
         )}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Courier_Prime } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const courierPrime = Courier_Prime({
-  variable: "--font-courier-prime",
-  weight: ["400", "700"],
+const rubik = Rubik({
+  variable: "--font-rubik",
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${courierPrime.variable} antialiased min-h-screen bg-gradient-to-br from-green-100 to-amber-100 relative overflow-hidden`}
+        className={`${rubik.variable} antialiased min-h-screen bg-gradient-to-br from-green-100 to-amber-100 relative overflow-hidden`}
       >
         {children}
         <Toaster />

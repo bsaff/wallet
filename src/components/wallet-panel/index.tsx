@@ -8,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Copy } from "lucide-react";
 import { getWalletData, truncateAddress } from "./utils";
 import { CHAINS, type ChainIdHex } from "@/app/constants/chains";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function WalletLoading() {
   return (
@@ -41,6 +48,52 @@ const WalletPanel = () => {
 
   const { address, balance, chainId } = state;
   const chain = chainId ? CHAINS[chainId as ChainIdHex] : undefined;
+
+  const switchChain = async (targetChainId: ChainIdHex) => {
+    if (!window.ethereum) return;
+
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: targetChainId }],
+      });
+
+      // Refresh wallet data after chain switch
+      const newData = await getWalletData();
+      setState(newData);
+      toast("✅ Chain switched successfully");
+    } catch (error: unknown) {
+      // If chain is not added to wallet, try to add it
+      if ((error as { code?: number }).code === 4902) {
+        const targetChain = CHAINS[targetChainId];
+        try {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: targetChainId,
+                chainName: targetChain.label,
+                rpcUrls: targetChain.rpcUrls,
+                nativeCurrency: targetChain.nativeCurrency,
+                blockExplorerUrls: targetChain.explorerUrls,
+              },
+            ],
+          });
+
+          // Refresh wallet data after adding chain
+          const newData = await getWalletData();
+          setState(newData);
+          toast("✅ Chain added and switched successfully");
+        } catch (addError) {
+          console.error("Failed to add chain:", addError);
+          toast("❌ Failed to add chain");
+        }
+      } else {
+        console.error("Failed to switch chain:", error);
+        toast("❌ Failed to switch chain");
+      }
+    }
+  };
 
   useEffect(() => {
     getWalletData()
@@ -95,12 +148,24 @@ const WalletPanel = () => {
         </div>
         <div className="flex justify-between w-full">
           <span>Balance</span>
-          <span>{balance} ETH</span>
+          <span className="font-semibold">{balance} ETH</span>
         </div>
         {chain && (
-          <p className="bg-lime-100 border border-lime-200 mx-auto rounded-md p-2">
-            Connected to {chain.label}
-          </p>
+          <div className="flex justify-between w-full items-center">
+            <span>Chain</span>
+            <Select value={chainId} onValueChange={switchChain}>
+              <SelectTrigger className="w-fit">
+                <SelectValue placeholder="Select chain" />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(CHAINS).map((chainOption) => (
+                  <SelectItem key={chainOption.key} value={chainOption.key}>
+                    {chainOption.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         )}
         {error && (
           <p className="bg-red-100 border border-red-200 text-red-950 mx-auto rounded-md p-2">

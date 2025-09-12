@@ -107,7 +107,7 @@ const WalletPanel = () => {
   if (!address && !error) return <WalletLoading />;
 
   return (
-    <Card className="flex flex-col items-center p-4 ">
+    <Card className="flex flex-col items-center p-4">
       <div className="flex flex-col items-center gap-4">
         <Image
           src={"/logo-alt.webp"}

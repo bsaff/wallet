@@ -24,6 +24,16 @@ export default function RootLayout({
       <body
         className={`${rubik.variable} antialiased min-h-screen bg-gradient-to-br from-green-100 to-amber-100 relative overflow-hidden`}
       >
+        {/* Brush stroke background */}
+        <div
+          className="absolute inset-0 opacity-20 pointer-events-none -z-10"
+          style={{
+            backgroundImage: "url(/brushstroke.webp)",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
         {children}
         <Toaster />
       </body>
